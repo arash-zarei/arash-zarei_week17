@@ -15,14 +15,8 @@ function Header() {
     job: "",
   });
   const [errors, setErrors] = useState({});
-  const {
-    selectGroup,
-    setSelectGroup,
-    contactsList,
-    dispatch,
-    search,
-    setSearch,
-  } = useContext(ContactContext);
+  const { selectGroup, setSelectGroup, updateContacts, search, setSearch } =
+    useContext(ContactContext);
 
   const addContactHandler = () => {
     const newErrors = {};
@@ -42,9 +36,15 @@ function Header() {
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length) return;
-    dispatch({
+
+    const newContact = {
+      id: crypto.randomUUID(),
+      ...contact,
+    };
+
+    updateContacts({
       type: "ADD_CONTACT",
-      payload: { id: crypto.randomUUID(), ...contact },
+      payload: newContact,
     });
 
     setOpenAddForm(false);
@@ -56,12 +56,6 @@ function Header() {
       job: "",
     });
 
-    const updatedContacts = [
-      ...contactsList,
-      { id: crypto.randomUUID(), ...contact },
-    ];
-
-    localStorage.setItem("contacts", JSON.stringify(updatedContacts));
     toast("مخاطب جدید اضافه شد.");
   };
 
@@ -84,14 +78,10 @@ function Header() {
   };
 
   const removeAllSelectedHandler = () => {
-    dispatch({
+    updateContacts({
       type: "REMOVE_ALL_CONTACT",
       payload: selectGroup,
     });
-    const updatedContacts = contactsList.filter(
-      (contact) => !selectGroup.includes(contact.id),
-    );
-    localStorage.setItem("contacts", JSON.stringify(updatedContacts));
     closeRemoveModal();
     toast("مخاطبین حذف شدند.");
   };

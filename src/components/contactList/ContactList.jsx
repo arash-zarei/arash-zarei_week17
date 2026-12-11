@@ -17,20 +17,13 @@ function ContactList() {
     job: "",
   });
   const [errors, setErrors] = useState({});
-  const { filteredContacts, contactsList, dispatch } =
-    useContext(ContactContext);
+  const { filteredContacts, updateContacts } = useContext(ContactContext);
 
   const removeContactHandler = () => {
-    dispatch({
+    updateContacts({
       type: "REMOVE_CONTACT",
       payload: openRemoveModal,
     });
-
-    const updateContactsList = openRemoveModal
-      ? contactsList.filter((contact) => contact.id !== openRemoveModal)
-      : contactsList;
-
-    localStorage.setItem("contacts", JSON.stringify(updateContactsList));
     setOpenRemoveModal(false);
     toast("مخاطب حذف شد.");
   };
@@ -54,28 +47,17 @@ function ContactList() {
 
     if (Object.keys(newErrors).length) return;
 
-    dispatch({
+    const updatedContact = {
+      ...contact,
+      name: contact.name.trim(),
+      email: contact.email.trim(),
+      phone: contact.phone.trim(),
+    };
+
+    updateContacts({
       type: "EDIT_CONTACT",
-      payload: {
-        ...contact,
-        name: contact.name.trim(),
-        email: contact.email.trim(),
-        phone: contact.phone.trim(),
-      },
+      payload: updatedContact,
     });
-
-    const updatedContacts = contactsList.map((item) =>
-      item.id === contact.id
-        ? {
-            ...contact,
-            name: contact.name.trim(),
-            email: contact.email.trim(),
-            phone: contact.phone.trim(),
-          }
-        : item,
-    );
-
-    localStorage.setItem("contacts", JSON.stringify(updatedContacts));
 
     setOpenEditModal(false);
 
@@ -106,16 +88,21 @@ function ContactList() {
       ) : (
         <p>لیست مخاطبین خالی میباشد.</p>
       )}
+
       <Modal
-        isOpen={openRemoveModal}
+        isOpen={!!openRemoveModal}
         onClose={() => setOpenRemoveModal(false)}
         onConfirm={removeContactHandler}
       >
         <h3>آیا از حذف مخاطب اطمینان دارید؟</h3>
       </Modal>
+
       <Modal
         isOpen={openEditModal}
-        onClose={() => setOpenEditModal(false)}
+        onClose={() => {
+          setOpenEditModal(false);
+          setErrors({});
+        }}
         onConfirm={editContactHandler}
         confirmText="ویرایش"
         title="ویرایش مخاطب"

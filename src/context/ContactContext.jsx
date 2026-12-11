@@ -4,18 +4,29 @@ import { reducer } from "../reducer/reducers";
 // eslint-disable-next-line react-refresh/only-export-components
 export const ContactContext = createContext();
 
-const initialState = (() => {
+const getInitialState = () => {
   try {
     return JSON.parse(localStorage.getItem("contacts")) || [];
   } catch {
     return [];
   }
-})();
+};
 
 function ContactProvider({ children }) {
-  const [contactsList, dispatch] = useReducer(reducer, initialState);
+  const [contactsList, dispatch] = useReducer(
+    reducer,
+    undefined,
+    getInitialState,
+  );
+
   const [selectGroup, setSelectGroup] = useState(false);
   const [search, setSearch] = useState("");
+
+  const updateContacts = (action) => {
+    const updatedContacts = reducer(contactsList, action);
+    localStorage.setItem("contacts", JSON.stringify(updatedContacts));
+    dispatch(action);
+  };
 
   const filteredContacts = contactsList.filter((contact) =>
     `${contact.name} ${contact.email} ${contact.phone} ${contact.job}`
@@ -27,7 +38,7 @@ function ContactProvider({ children }) {
     <ContactContext.Provider
       value={{
         contactsList,
-        dispatch,
+        updateContacts,
         selectGroup,
         setSelectGroup,
         search,
